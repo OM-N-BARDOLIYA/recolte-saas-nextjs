@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Plus, Trash2 } from 'lucide-react';
 import { Product, Customer } from '@/lib/data/recolteData';
 import { formatCurrency } from '@/lib/utils';
+import { Modal } from '@/components/ui/Modal';
 import { toast } from 'sonner';
 
 export interface POSLineItem {
@@ -230,19 +231,14 @@ export function RecordPurchaseModal({
     }
   }
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
-        onClick={onClose}
-      />
-
-      {/* Modal Dialog */}
-      <div className="relative bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border border-rose-100 z-10 max-h-[92vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between pb-4 border-b border-rose-100">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidth="max-w-2xl"
+      className="p-6 sm:p-7 max-h-[92vh] overflow-y-auto"
+    >
+      <div className="flex items-center justify-between pb-4 border-b border-rose-100">
           <div>
             <h3 className="text-lg font-bold text-slate-900 tracking-tight">
               {editingPurchase ? `Edit Purchase (${editingPurchase.purchase_code})` : 'Record New Purchase'}
@@ -420,7 +416,6 @@ export function RecordPurchaseModal({
             </div>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 }

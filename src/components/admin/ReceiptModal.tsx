@@ -5,6 +5,7 @@ import { X, Printer, Download } from 'lucide-react';
 import Image from 'next/image';
 import { Purchase } from '@/lib/data/recolteData';
 import { formatCurrency, formatDate, formatTime } from '@/lib/utils';
+import { Modal } from '@/components/ui/Modal';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
@@ -40,14 +41,13 @@ export function ReceiptModal({ isOpen, onClose, purchase }: ReceiptModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
-        onClick={onClose}
-      />
-
-      <div className="relative bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-rose-100 z-10 max-h-[92vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between pb-3 border-b border-rose-100">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidth="max-w-lg"
+      className="p-6 max-h-[92vh] overflow-y-auto"
+    >
+      <div className="flex items-center justify-between pb-3 border-b border-rose-100">
           <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
             Official Tax Invoice & Receipt
           </span>
@@ -203,7 +203,6 @@ export function ReceiptModal({ isOpen, onClose, purchase }: ReceiptModalProps) {
             <span>Download PDF</span>
           </button>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

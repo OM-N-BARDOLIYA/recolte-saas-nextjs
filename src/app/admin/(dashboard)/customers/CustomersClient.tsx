@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Lock,
 } from 'lucide-react';
+import { Modal } from '@/components/ui/Modal';
 import { Customer, Product, Purchase } from '@/lib/data/recolteData';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { CustomerDossierModal } from '@/components/admin/CustomerDossierModal';
@@ -409,128 +410,124 @@ export function CustomersClient({
       {/* ======================================================== */}
       {/* MODAL 1: ADD CUSTOMER MODAL                              */}
       {/* ======================================================== */}
-      {showAddCustomerModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
-            onClick={() => setShowAddCustomerModal(false)}
-          />
-          <div className="relative bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-rose-100 z-10 animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between pb-4 border-b border-rose-100">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900 tracking-tight">Add New Customer</h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Register salon client. A default customer code &amp; password will be generated.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowAddCustomerModal(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveCustomer} className="space-y-4 pt-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Customer Full Name <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  placeholder="e.g. Om Bardoliya"
-                  required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Phone Number (10 digits) <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="tel"
-                  value={newPhone}
-                  onChange={(e) => setNewPhone(e.target.value)}
-                  placeholder="e.g. 7016266727"
-                  required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-semibold focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition"
-                />
-                <span className="text-[11px] text-slate-400 mt-1 block">
-                  Last 6 digits serve as default client login password.
-                </span>
-              </div>
-
-              {/* Optional Initial Purchase */}
-              <div className="p-3.5 rounded-xl bg-rose-50/40 border border-rose-100/80 space-y-3">
-                <span className="text-xs font-bold text-rose-800 block">
-                  Optional Initial Purchase (Registration Order)
-                </span>
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="col-span-2">
-                    <select
-                      value={initialProductId}
-                      onChange={(e) => setInitialProductId(e.target.value ? Number(e.target.value) : '')}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium focus:border-rose-500 outline-none transition bg-white"
-                    >
-                      <option value="">No initial purchase</option>
-                      {allProducts.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name} (Stock: {p.in_stock})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <input
-                      type="number"
-                      min="1"
-                      value={initialQuantity}
-                      onChange={(e) => setInitialQuantity(e.target.value ? Number(e.target.value) : '')}
-                      placeholder="Qty"
-                      disabled={!initialProductId}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-bold text-center focus:border-rose-500 outline-none transition bg-white disabled:opacity-50"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Customer Notes (Optional)
-                </label>
-                <textarea
-                  rows={2}
-                  value={newNotes}
-                  onChange={(e) => setNewNotes(e.target.value)}
-                  placeholder="e.g. Preferred shades, salon artist, anniversary..."
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setShowAddCustomerModal(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isPending}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white text-xs font-semibold shadow-md shadow-rose-500/20 transition cursor-pointer"
-                >
-                  {isPending ? 'Registering...' : 'Register Customer'}
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={showAddCustomerModal}
+        onClose={() => setShowAddCustomerModal(false)}
+        maxWidth="max-w-lg"
+      >
+        <div className="flex items-center justify-between pb-4 border-b border-rose-100">
+          <div>
+            <h3 className="text-lg font-bold text-slate-900 tracking-tight">Add New Customer</h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Register salon client. A default customer code &amp; password will be generated.
+            </p>
           </div>
+          <button
+            type="button"
+            onClick={() => setShowAddCustomerModal(false)}
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
-      )}
+
+        <form onSubmit={handleSaveCustomer} className="space-y-4 pt-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Customer Full Name <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="e.g. Om Bardoliya"
+              required
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Phone Number (10 digits) <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="tel"
+              value={newPhone}
+              onChange={(e) => setNewPhone(e.target.value)}
+              placeholder="e.g. 7016266727"
+              required
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-semibold focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition"
+            />
+            <span className="text-[11px] text-slate-400 mt-1 block">
+              Last 6 digits serve as default client login password.
+            </span>
+          </div>
+
+          {/* Optional Initial Purchase */}
+          <div className="p-3.5 rounded-xl bg-rose-50/40 border border-rose-100/80 space-y-3">
+            <span className="text-xs font-bold text-rose-800 block">
+              Optional Initial Purchase (Registration Order)
+            </span>
+            <div className="grid grid-cols-3 gap-2">
+              <div className="col-span-2">
+                <select
+                  value={initialProductId}
+                  onChange={(e) => setInitialProductId(e.target.value ? Number(e.target.value) : '')}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium focus:border-rose-500 outline-none transition bg-white"
+                >
+                  <option value="">No initial purchase</option>
+                  {allProducts.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} (Stock: {p.in_stock})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <input
+                  type="number"
+                  min="1"
+                  value={initialQuantity}
+                  onChange={(e) => setInitialQuantity(e.target.value ? Number(e.target.value) : '')}
+                  placeholder="Qty"
+                  disabled={!initialProductId}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-bold text-center focus:border-rose-500 outline-none transition bg-white disabled:opacity-50"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Customer Notes (Optional)
+            </label>
+            <textarea
+              rows={2}
+              value={newNotes}
+              onChange={(e) => setNewNotes(e.target.value)}
+              placeholder="e.g. Preferred shades, salon artist, anniversary..."
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setShowAddCustomerModal(false)}
+              className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white text-xs font-semibold shadow-md shadow-rose-500/20 transition cursor-pointer"
+            >
+              {isPending ? 'Registering...' : 'Register Customer'}
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       {/* ======================================================== */}
       {/* MODAL 2: CUSTOMER DOSSIER MODAL                          */}
@@ -561,13 +558,14 @@ export function CustomersClient({
       {/* ======================================================== */}
       {/* MODAL 4: DELETE CONFIRMATION                             */}
       {/* ======================================================== */}
-      {showDeleteModal && customerToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
-            onClick={() => setShowDeleteModal(false)}
-          />
-          <div className="relative bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-rose-100 z-10 animate-in fade-in zoom-in-95 duration-200 text-center">
+      <Modal
+        isOpen={showDeleteModal && !!customerToDelete}
+        onClose={() => setShowDeleteModal(false)}
+        maxWidth="max-w-sm"
+        className="text-center"
+      >
+        {customerToDelete && (
+          <>
             <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 mx-auto flex items-center justify-center mb-3">
               <Trash2 className="w-6 h-6" />
             </div>
@@ -593,9 +591,9 @@ export function CustomersClient({
                 {isPending ? 'Deleting...' : 'Confirm Delete'}
               </button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </div>
   );
 }

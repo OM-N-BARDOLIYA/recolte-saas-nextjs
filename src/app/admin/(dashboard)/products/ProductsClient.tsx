@@ -15,6 +15,7 @@ import {
   Layers,
   ShoppingBag,
 } from 'lucide-react';
+import { Modal } from '@/components/ui/Modal';
 import { Product } from '@/lib/data/recolteData';
 import { formatCurrency } from '@/lib/utils';
 import { BarcodeBadge } from '@/components/ui/BarcodeBadge';
@@ -596,124 +597,121 @@ export function ProductsClient({
       {/* ======================================================== */}
       {/* MODAL 1: ADD / EDIT PRODUCT                              */}
       {/* ======================================================== */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+      <Modal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        maxWidth="max-w-lg"
+      >
+        <div className="flex items-center justify-between pb-4 border-b border-rose-100">
+          <div>
+            <h3 className="text-lg font-bold text-slate-900 tracking-tight">
+              {editingProduct ? 'Edit Product' : 'Add New Product'}
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Enter product ID, name, and in-stock quantity. Barcode and settings are automatically managed.
+            </p>
+          </div>
+          <button
+            type="button"
             onClick={() => setShowCreateModal(false)}
-          />
-          <div className="relative bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-rose-100 z-10 animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between pb-4 border-b border-rose-100">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900 tracking-tight">
-                  {editingProduct ? 'Edit Product' : 'Add New Product'}
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Enter product ID, name, and in-stock quantity. Barcode and settings are automatically managed.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowCreateModal(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSaveProduct} className="space-y-4 pt-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Product ID <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              value={formProductCode}
+              onChange={(e) => setFormProductCode(e.target.value.toUpperCase())}
+              placeholder="e.g. PROD-0012"
+              required
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-semibold focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition uppercase"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Product Name <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              value={formName}
+              onChange={(e) => setFormName(e.target.value)}
+              placeholder="e.g. Shade 50 — Sunset Coral Shimmer"
+              required
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                In-Stock Quantity <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={formInitialStock}
+                onChange={(e) => setFormInitialStock(parseInt(e.target.value, 10) || 0)}
+                placeholder="50"
+                required
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition"
+              />
             </div>
 
-            <form onSubmit={handleSaveProduct} className="space-y-4 pt-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Product ID <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={formProductCode}
-                  onChange={(e) => setFormProductCode(e.target.value.toUpperCase())}
-                  placeholder="e.g. PROD-0012"
-                  required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-semibold focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition uppercase"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Product Name <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={formName}
-                  onChange={(e) => setFormName(e.target.value)}
-                  placeholder="e.g. Shade 50 — Sunset Coral Shimmer"
-                  required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    In-Stock Quantity <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={formInitialStock}
-                    onChange={(e) => setFormInitialStock(parseInt(e.target.value, 10) || 0)}
-                    placeholder="50"
-                    required
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Price (₹) <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={formUnitPrice}
-                    onChange={(e) => setFormUnitPrice(parseFloat(e.target.value) || 0)}
-                    placeholder="650.00"
-                    required
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isPending}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white text-xs font-semibold shadow-md shadow-rose-500/20 transition cursor-pointer"
-                >
-                  {isPending ? 'Saving...' : 'Save Product to Catalog'}
-                </button>
-              </div>
-            </form>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Price (₹) <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={formUnitPrice}
+                onChange={(e) => setFormUnitPrice(parseFloat(e.target.value) || 0)}
+                placeholder="650.00"
+                required
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition"
+              />
+            </div>
           </div>
-        </div>
-      )}
+
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(false)}
+              className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white text-xs font-semibold shadow-md shadow-rose-500/20 transition cursor-pointer"
+            >
+              {isPending ? 'Saving...' : 'Save Product to Catalog'}
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       {/* ======================================================== */}
       {/* MODAL 2: SINGLE BARCODE MODAL                            */}
       {/* ======================================================== */}
-      {showBarcodeModal && selectedBarcodeProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
-            onClick={() => setShowBarcodeModal(false)}
-          />
-          <div className="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-100 z-10 animate-in fade-in zoom-in-95 duration-200 text-center">
+      <Modal
+        isOpen={showBarcodeModal && !!selectedBarcodeProduct}
+        onClose={() => setShowBarcodeModal(false)}
+        maxWidth="max-w-md"
+        className="text-center"
+      >
+        {selectedBarcodeProduct && (
+          <>
             <div className="flex items-center justify-between pb-3 border-b border-rose-100 text-left">
               <div>
                 <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
@@ -761,114 +759,111 @@ export function ProductsClient({
                 <span>Print Barcode</span>
               </button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
 
       {/* ======================================================== */}
       {/* MODAL 3: BARCODE SCANNER MODAL                           */}
       {/* ======================================================== */}
-      {showScannerModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+      <Modal
+        isOpen={showScannerModal}
+        onClose={() => setShowScannerModal(false)}
+        maxWidth="max-w-md"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-rose-100">
+          <div>
+            <h3 className="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
+              <QrCode className="w-5 h-5 text-violet-600" />
+              <span>Scan or Enter Barcode</span>
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Type barcode or product code to instantly verify catalog in-stock levels.
+            </p>
+          </div>
+          <button
+            type="button"
             onClick={() => setShowScannerModal(false)}
-          />
-          <div className="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-100 z-10 animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between pb-3 border-b border-rose-100">
-              <div>
-                <h3 className="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                  <QrCode className="w-5 h-5 text-violet-600" />
-                  <span>Scan or Enter Barcode</span>
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Type barcode or product code to instantly verify catalog in-stock levels.
-                </p>
-              </div>
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="py-4 space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Barcode or Product Code
+            </label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={scannedInput}
+                onChange={(e) => setScannedInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleScanSearch(scannedInput);
+                  }
+                }}
+                placeholder="e.g. 890100100010 or PROD-0001"
+                className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-semibold focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 outline-none transition"
+              />
               <button
                 type="button"
-                onClick={() => setShowScannerModal(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                onClick={() => handleScanSearch(scannedInput)}
+                className="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold transition cursor-pointer"
               >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="py-4 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Barcode or Product Code
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={scannedInput}
-                    onChange={(e) => setScannedInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleScanSearch(scannedInput);
-                      }
-                    }}
-                    placeholder="e.g. 890100100010 or PROD-0001"
-                    className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-semibold focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 outline-none transition"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleScanSearch(scannedInput)}
-                    className="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold transition cursor-pointer"
-                  >
-                    Lookup
-                  </button>
-                </div>
-              </div>
-
-              {scannedProduct && (
-                <div className="p-4 rounded-xl bg-violet-50/60 border border-violet-100 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full">
-                      {scannedProduct.product_code}
-                    </span>
-                    <span className="text-xs font-bold text-slate-900">
-                      {formatCurrency(scannedProduct.unit_price)}
-                    </span>
-                  </div>
-                  <h4 className="font-bold text-slate-900 text-sm">{scannedProduct.name}</h4>
-                  <div className="flex items-center justify-between text-xs pt-1 border-t border-violet-200/50">
-                    <span className="text-slate-600">Available Stock:</span>
-                    <span className="font-bold text-emerald-700">{scannedProduct.in_stock} in stock</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-600">Total Sold:</span>
-                    <span className="font-bold text-slate-900">{scannedProduct.sold_count} sold</span>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="flex items-center justify-end pt-3 border-t border-slate-100">
-              <button
-                type="button"
-                onClick={() => setShowScannerModal(false)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
-              >
-                Close
+                Lookup
               </button>
             </div>
           </div>
+
+          {scannedProduct && (
+            <div className="p-4 rounded-xl bg-violet-50/60 border border-violet-100 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-bold text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full">
+                  {scannedProduct.product_code}
+                </span>
+                <span className="text-xs font-bold text-slate-900">
+                  {formatCurrency(scannedProduct.unit_price)}
+                </span>
+              </div>
+              <h4 className="font-bold text-slate-900 text-sm">{scannedProduct.name}</h4>
+              <div className="flex items-center justify-between text-xs pt-1 border-t border-violet-200/50">
+                <span className="text-slate-600">Available Stock:</span>
+                <span className="font-bold text-emerald-700">{scannedProduct.in_stock} in stock</span>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-slate-600">Total Sold:</span>
+                <span className="font-bold text-slate-900">{scannedProduct.sold_count} sold</span>
+              </div>
+            </div>
+          )}
         </div>
-      )}
+
+        <div className="flex items-center justify-end pt-3 border-t border-slate-100">
+          <button
+            type="button"
+            onClick={() => setShowScannerModal(false)}
+            className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+      </Modal>
 
       {/* ======================================================== */}
       {/* MODAL 4: DELETE CONFIRMATION                             */}
       {/* ======================================================== */}
-      {showDeleteModal && productToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
-            onClick={() => setShowDeleteModal(false)}
-          />
-          <div className="relative bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-rose-100 z-10 animate-in fade-in zoom-in-95 duration-200 text-center">
+      <Modal
+        isOpen={showDeleteModal && !!productToDelete}
+        onClose={() => setShowDeleteModal(false)}
+        maxWidth="max-w-sm"
+        className="text-center"
+      >
+        {productToDelete && (
+          <>
             <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 mx-auto flex items-center justify-center mb-3">
               <Trash2 className="w-6 h-6" />
             </div>
@@ -894,9 +889,9 @@ export function ProductsClient({
                 {isPending ? 'Deleting...' : 'Confirm Delete'}
               </button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </div>
   );
 }

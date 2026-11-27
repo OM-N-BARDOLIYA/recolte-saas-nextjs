@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
+import { Modal } from '@/components/ui/Modal';
 import { AdminUser } from '@/lib/data/recolteData';
 import { formatDate } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -422,82 +423,79 @@ export function SettingsClient({ currentAdmin, adminList }: SettingsClientProps)
       )}
 
       {/* Add Admin Modal */}
-      {showAddAdminModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+      <Modal
+        isOpen={showAddAdminModal}
+        onClose={() => setShowAddAdminModal(false)}
+        maxWidth="max-w-md"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-rose-100">
+          <h3 className="text-base font-bold text-slate-900">Add Administrator Account</h3>
+          <button
+            type="button"
             onClick={() => setShowAddAdminModal(false)}
-          />
-          <div className="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-100 z-10 animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between pb-3 border-b border-rose-100">
-              <h3 className="text-base font-bold text-slate-900">Add Administrator Account</h3>
-              <button
-                type="button"
-                onClick={() => setShowAddAdminModal(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleAddAdmin} className="space-y-4 pt-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Full Name <span className="text-rose-600">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={newAdminName}
-                  onChange={(e) => setNewAdminName(e.target.value)}
-                  placeholder="e.g. Surat Frontdesk Staff"
-                  required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Email Address <span className="text-rose-600">*</span>
-                </label>
-                <input
-                  type="email"
-                  value={newAdminEmail}
-                  onChange={(e) => setNewAdminEmail(e.target.value)}
-                  placeholder="staff@recolte.com"
-                  required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setShowAddAdminModal(false)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isPending}
-                  className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs transition cursor-pointer"
-                >
-                  {isPending ? 'Adding...' : 'Create Account'}
-                </button>
-              </div>
-            </form>
-          </div>
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
-      )}
+
+        <form onSubmit={handleAddAdmin} className="space-y-4 pt-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Full Name <span className="text-rose-600">*</span>
+            </label>
+            <input
+              type="text"
+              value={newAdminName}
+              onChange={(e) => setNewAdminName(e.target.value)}
+              placeholder="e.g. Surat Frontdesk Staff"
+              required
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Email Address <span className="text-rose-600">*</span>
+            </label>
+            <input
+              type="email"
+              value={newAdminEmail}
+              onChange={(e) => setNewAdminEmail(e.target.value)}
+              placeholder="staff@recolte.com"
+              required
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setShowAddAdminModal(false)}
+              className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs transition cursor-pointer"
+            >
+              {isPending ? 'Adding...' : 'Create Account'}
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Delete Admin Modal */}
-      {adminToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
-            onClick={() => setAdminToDelete(null)}
-          />
-          <div className="relative bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-rose-100 z-10 animate-in fade-in zoom-in-95 duration-200 text-center">
+      <Modal
+        isOpen={!!adminToDelete}
+        onClose={() => setAdminToDelete(null)}
+        maxWidth="max-w-sm"
+        className="text-center"
+      >
+        {adminToDelete && (
+          <>
             <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 mx-auto flex items-center justify-center mb-3">
               <Trash2 className="w-6 h-6" />
             </div>
@@ -523,9 +521,9 @@ export function SettingsClient({ currentAdmin, adminList }: SettingsClientProps)
                 {isPending ? 'Deleting...' : 'Confirm'}
               </button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </div>
   );
 }

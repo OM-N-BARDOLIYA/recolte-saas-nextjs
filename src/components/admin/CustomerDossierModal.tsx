@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { X, Plus, ChevronDown, ChevronUp, FileText, CheckCircle2 } from 'lucide-react';
 import { Customer, Purchase } from '@/lib/data/recolteData';
 import { formatCurrency, formatDate, formatTime } from '@/lib/utils';
+import { Modal } from '@/components/ui/Modal';
 
 interface CustomerDossierModalProps {
   isOpen: boolean;
@@ -26,7 +27,7 @@ export function CustomerDossierModal({
     purchases.length > 0 ? purchases[0].id : null
   );
 
-  if (!isOpen || !customer) return null;
+  if (!customer) return null;
 
   const lifetimeSpend = purchases.reduce((sum, p) => sum + p.total_amount, 0);
   const totalOrders = purchases.length;
@@ -37,17 +38,14 @@ export function CustomerDossierModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
-        onClick={onClose}
-      />
-
-      {/* Modal Dialog */}
-      <div className="relative bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-rose-100 z-10 max-h-[92vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
-        {/* Header (Exact match to screenshot media_1789304580577.png) */}
-        <div className="flex items-center justify-between gap-3 pb-6 border-b border-rose-100">
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidth="max-w-2xl"
+      className="rounded-3xl p-6 sm:p-8 max-h-[92vh] overflow-y-auto"
+    >
+      {/* Header (Exact match to screenshot media_1789304580577.png) */}
+      <div className="flex items-center justify-between gap-3 pb-6 border-b border-rose-100">
           <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
             {/* Hot Pink Circular Avatar */}
             <div
@@ -254,7 +252,6 @@ export function CustomerDossierModal({
             )}
           </div>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

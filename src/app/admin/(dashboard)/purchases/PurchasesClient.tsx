@@ -11,6 +11,7 @@ import {
   X,
   ShoppingBag,
 } from 'lucide-react';
+import { Modal } from '@/components/ui/Modal';
 import { Purchase, Customer, Product } from '@/lib/data/recolteData';
 import { formatCurrency, formatDate, formatTime } from '@/lib/utils';
 import { ReceiptModal } from '@/components/admin/ReceiptModal';
@@ -369,13 +370,14 @@ export function PurchasesClient({
       />
 
       {/* Delete Confirmation Modal */}
-      {showDeleteModal && purchaseToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
-            onClick={() => setShowDeleteModal(false)}
-          />
-          <div className="relative bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-rose-100 z-10 animate-in fade-in zoom-in-95 duration-200 text-center">
+      <Modal
+        isOpen={showDeleteModal && !!purchaseToDelete}
+        onClose={() => setShowDeleteModal(false)}
+        maxWidth="max-w-sm"
+        className="text-center"
+      >
+        {purchaseToDelete && (
+          <>
             <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 mx-auto flex items-center justify-center mb-3">
               <Trash2 className="w-6 h-6" />
             </div>
@@ -405,9 +407,9 @@ export function PurchasesClient({
                 {isPending ? 'Deleting...' : 'Confirm Delete'}
               </button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </div>
   );
 }
