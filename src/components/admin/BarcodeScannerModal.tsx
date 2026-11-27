@@ -1,169 +1,233 @@
 'use client';
 
-import React, { useState } from 'react';
-import { X, Search, QrCode, AlertCircle, CheckCircle, Package } from 'lucide-react';
-import { formatCurrency } from '@/lib/utils';
-import type { Product } from '@/lib/data/recolteData';
+import React, { useEffect, useRef, useState } from 'react';
+import { X, QrCode, Camera, AlertCircle, RefreshCw } from 'lucide-react';
+import { Modal } from '@/components/ui/Modal';
+import { Html5Qrcode } from 'html5-qrcode';
 
 interface BarcodeScannerModalProps {
   isOpen: boolean;
   onClose: () => void;
-  products: Product[];
-  onSelectProduct?: (prod: Product) => void;
+  onBarcodeDetected: (barcode: string) => void;
 }
 
 export function BarcodeScannerModal({
   isOpen,
   onClose,
-  products,
-  onSelectProduct,
+  onBarcodeDetected,
 }: BarcodeScannerModalProps) {
-  const [barcodeInput, setBarcodeInput] = useState('');
-  const [matchedProduct, setMatchedProduct] = useState<Product | null>(null);
-  const [searched, setSearched] = useState(false);
+  const [manualInput, setManualInput] = useState('');
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [isScanning, setIsScanning] = useState(false);
+  const scannerRef = useRef<Html5Qrcode | null>(null);
 
-  if (!isOpen) return null;
-
-  const handleLookup = (code: string) => {
-    const trimmed = code.trim();
-    if (!trimmed) return;
-
-    setSearched(true);
-    const found = products.find(
-      (p) =>
-        p.barcode.toLowerCase() === trimmed.toLowerCase() ||
-        p.product_code.toLowerCase() === trimmed.toLowerCase() ||
-        p.sku.toLowerCase() === trimmed.toLowerCase()
-    );
-
-    setMatchedProduct(found || null);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      handleLookup(barcodeInput);
+  // Sound feedback on successful scan
+  const playBeep = () => {
+    try {
+      const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const oscillator = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      oscillator.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      oscillator.type = 'sine';
+      oscillator.frequency.value = 880; // A5 tone
+      gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      oscillator.start();
+      oscillator.stop(audioCtx.currentTime + 0.12);
+    } catch {
+      // Audio not permitted or supported
     }
   };
 
+  useEffect(() => {
+    if (!isOpen) {
+      if (scannerRef.current) {
+        try {
+          scannerRef.current.stop().catch(() => {});
+        } catch {}
+        scannerRef.current = null;
+      }
+      setIsScanning(false);
+      setCameraError(null);
+      return;
+    }
+
+    setManualInput('');
+    setCameraError(null);
+
+    let isMounted = true;
+
+    // Small delay to let the modal DOM mount
+    const timer = setTimeout(async () => {
+      try {
+        const readerElement = document.getElementById('camera-barcode-reader');
+        if (!readerElement) return;
+
+        // Clean up any lingering instance
+        if (scannerRef.current) {
+          try {
+            await scannerRef.current.stop();
+          } catch {}
+          scannerRef.current = null;
+        }
+
+        const html5QrCode = new Html5Qrcode('camera-barcode-reader');
+        scannerRef.current = html5QrCode;
+
+        const config = {
+          fps: 15,
+          qrbox: { width: 260, height: 160 },
+          aspectRatio: 1.333334,
+        };
+
+        await html5QrCode.start(
+          { facingMode: 'environment' },
+          config,
+          (decodedText) => {
+            if (!isMounted) return;
+            playBeep();
+            html5QrCode
+              .stop()
+              .then(() => {
+                scannerRef.current = null;
+                onBarcodeDetected(decodedText.trim());
+              })
+              .catch(() => {
+                scannerRef.current = null;
+                onBarcodeDetected(decodedText.trim());
+              });
+          },
+          () => {
+            // Ignore frame decode misses
+          }
+        );
+
+        if (isMounted) {
+          setIsScanning(true);
+        }
+      } catch (err: any) {
+        console.warn('Camera barcode scanner error:', err);
+        if (isMounted) {
+          setCameraError(
+            err?.message ||
+              'Unable to access camera. Please allow camera permissions or enter the code manually.'
+          );
+          setIsScanning(false);
+        }
+      }
+    }, 250);
+
+    return () => {
+      isMounted = false;
+      clearTimeout(timer);
+      if (scannerRef.current) {
+        try {
+          scannerRef.current.stop().catch(() => {});
+        } catch {}
+        scannerRef.current = null;
+      }
+    };
+  }, [isOpen, onBarcodeDetected]);
+
+  function handleManualSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!manualInput.trim()) return;
+
+    if (scannerRef.current) {
+      try {
+        scannerRef.current.stop().catch(() => {});
+      } catch {}
+      scannerRef.current = null;
+    }
+
+    onBarcodeDetected(manualInput.trim());
+  }
+
+  function handleClose() {
+    if (scannerRef.current) {
+      try {
+        scannerRef.current.stop().catch(() => {});
+      } catch {}
+      scannerRef.current = null;
+    }
+    onClose();
+  }
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onClick={onClose} />
-
-      <div className="relative bg-white rounded-2xl max-w-md w-full shadow-2xl border border-rose-100 z-10 overflow-hidden animate-scale-in">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-rose-100 bg-rose-50/40">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-violet-100 text-violet-600 flex items-center justify-center">
-              <QrCode className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900 tracking-tight">Barcode Scanner</h3>
-              <p className="text-xs text-slate-500">Scan via hardware reader or type barcode / product ID.</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-white transition cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+    <Modal isOpen={isOpen} onClose={handleClose} maxWidth="max-w-md">
+      <div className="flex items-center justify-between pb-3 border-b border-rose-100">
+        <div className="flex items-center gap-2">
+          <span className="w-2.5 h-2.5 rounded-full bg-violet-600 animate-ping" />
+          <h3 className="text-base font-bold text-slate-900 tracking-tight">
+            Camera Barcode Scanner
+          </h3>
         </div>
-
-        {/* Input & Scanner Body */}
-        <div className="p-6 space-y-4">
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-700">Enter or Scan Barcode</label>
-            <div className="relative flex items-center">
-              <input
-                type="text"
-                autoFocus
-                value={barcodeInput}
-                onChange={(e) => {
-                  setBarcodeInput(e.target.value);
-                  if (searched) setSearched(false);
-                }}
-                onKeyDown={handleKeyDown}
-                placeholder="Scan or type barcode (e.g. 890100100010)..."
-                className="w-full pl-9 pr-20 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-semibold focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none transition"
-              />
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
-              <button
-                type="button"
-                onClick={() => handleLookup(barcodeInput)}
-                className="absolute right-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer"
-              >
-                Lookup
-              </button>
-            </div>
-          </div>
-
-          {/* Matched Product Result */}
-          {searched && matchedProduct && (
-            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-white text-emerald-800 border border-emerald-200">
-                  {matchedProduct.product_code}
-                </span>
-                <span className="text-xs font-bold text-emerald-700 flex items-center gap-1">
-                  <CheckCircle className="w-3.5 h-3.5" /> Product Found
-                </span>
-              </div>
-
-              <div>
-                <h4 className="font-bold text-slate-900 text-sm">{matchedProduct.name}</h4>
-                <span className="text-xs font-mono text-slate-500">Barcode: {matchedProduct.barcode}</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-emerald-100 text-xs">
-                <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-500 block">Unit Price</span>
-                  <span className="font-extrabold text-slate-900">{formatCurrency(matchedProduct.unit_price)}</span>
-                </div>
-                <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-500 block">Available Stock</span>
-                  <span className="font-extrabold text-emerald-700">{matchedProduct.in_stock} Units</span>
-                </div>
-              </div>
-
-              {onSelectProduct && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onSelectProduct(matchedProduct);
-                    onClose();
-                  }}
-                  className="w-full mt-2 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer"
-                >
-                  Select for Purchase
-                </button>
-              )}
-            </div>
-          )}
-
-          {searched && !matchedProduct && (
-            <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-center space-y-1">
-              <AlertCircle className="w-6 h-6 text-rose-500 mx-auto" />
-              <div className="text-xs font-bold text-rose-800">No Product Found</div>
-              <p className="text-[11px] text-rose-600">
-                No active product matched code &ldquo;{barcodeInput}&rdquo;.
-              </p>
-            </div>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-white transition cursor-pointer"
-          >
-            Close
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleClose}
+          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
       </div>
-    </div>
+
+      <p className="text-xs text-slate-500 mt-2">
+        Point your phone camera or webcam at any bottle barcode to view real-time inventory and sales.
+      </p>
+
+      {/* Camera Viewport */}
+      <div className="my-4 rounded-xl overflow-hidden border-2 border-dashed border-violet-300 bg-slate-950 min-h-[220px] flex items-center justify-center relative shadow-inner">
+        <div id="camera-barcode-reader" className="w-full text-white text-xs" />
+
+        {cameraError && (
+          <div className="p-4 text-center text-xs text-rose-300 space-y-2 absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center">
+            <AlertCircle className="w-6 h-6 text-rose-400" />
+            <p className="max-w-xs">{cameraError}</p>
+            <p className="text-[11px] text-slate-400">
+              You can still enter barcodes manually below or use a USB barcode scanner.
+            </p>
+          </div>
+        )}
+
+        {!cameraError && !isScanning && (
+          <div className="text-center text-xs text-violet-300 flex items-center gap-2">
+            <RefreshCw className="w-4 h-4 animate-spin" />
+            <span>Initializing camera lens...</span>
+          </div>
+        )}
+      </div>
+
+      {/* Manual Input Fallback */}
+      <div className="pt-2">
+        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1.5">
+          Or Enter Barcode / Code Manually
+        </span>
+        <form onSubmit={handleManualSubmit} className="flex items-center gap-2">
+          <input
+            type="text"
+            value={manualInput}
+            onChange={(e) => setManualInput(e.target.value)}
+            placeholder="e.g. 890100100010 or PROD-0001"
+            className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-mono font-semibold focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 outline-none transition uppercase"
+          />
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer shrink-0"
+          >
+            Lookup
+          </button>
+        </form>
+      </div>
+
+      <div className="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+        <button
+          type="button"
+          onClick={handleClose}
+          className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+        >
+          Close Scanner
+        </button>
+      </div>
+    </Modal>
   );
 }
